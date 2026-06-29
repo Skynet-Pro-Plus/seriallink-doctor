@@ -1,0 +1,29 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local settings and runtime state
+seriallink_doctor_settings.json
+*.log
+
+# PyInstaller build outputs
+build/
+dist/
+
+# Installer/package artifacts
+*.exe
+*.msi
+*.zip
+
+# Editor and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
