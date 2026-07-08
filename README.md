@@ -1,198 +1,74 @@
 # SerialLink Doctor
 
-SerialLink Doctor is a portable Windows desktop tool for inspecting, opening, testing, and troubleshooting COM/serial ports. It is built with Python, PySide6, and pyserial, and can be packaged with PyInstaller as a single no-installer EXE.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
+[![PySide6](https://img.shields.io/badge/PySide6-6.6+-green.svg)](https://doc.qt.io/qtforpython-6/)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D4.svg)](#quick-start)
 
-The app is aimed at technicians, embedded developers, controls engineers, and anyone diagnosing USB-to-serial adapters, RS-232 links, RS-485 devices, microcontroller UARTs, modems, or Modbus RTU equipment.
+> A portable Windows COM/serial diagnostic terminal with live port detection, RX/TX logging, ASCII/HEX sending, loopback testing, auto-baud scanning, Modbus RTU probing, and built-in troubleshooting guidance.
 
-## What It Does
+---
 
-SerialLink Doctor combines a serial terminal with practical diagnostic helpers:
+## Table of Contents
 
-- Lists available COM ports and refreshes automatically as devices are plugged in or removed.
-- Shows useful port metadata such as description, manufacturer, hardware ID, VID/PID, serial number, location, interface, product, and vendor when available.
-- Detects common USB serial chip families using VID/PID and device strings.
-- Opens a selected port with configurable baud rate, data bits, parity, stop bits, flow control, DTR, and RTS.
-- Displays RX and TX traffic with millisecond timestamps.
-- Supports ASCII, HEX, and combined terminal views.
-- Sends ASCII or HEX payloads with selectable line endings.
-- Includes quick-send buttons for common commands such as `AT`, `ATI`, `HELP`, `STATUS`, `?`, and `PING`.
-- Exports the terminal log to a text file.
-- Provides built-in help for busy ports, chip-specific driver issues, RS-485 wiring, and general serial troubleshooting.
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Quick Start](#quick-start)
+- [Usage](#usage)
+- [Project Structure](#project-structure)
+- [Tech Stack](#tech-stack)
+- [Building from Source](#building-from-source)
+- [Safety and Limitations](#safety-and-limitations)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## Overview
+
+SerialLink Doctor is a native Windows desktop tool built for technicians, embedded developers, controls engineers, and anyone diagnosing USB-to-serial adapters, RS-232 links, RS-485 devices, microcontroller UARTs, modems, or Modbus RTU equipment. It provides a comprehensive diagnostic workflow in a single, portable executable — no installer required.
 
 ## Key Features
 
-### COM Port Browser
+- **Live COM port detection** — automatically discovers serial ports as devices are connected or removed
+- **Configurable serial parameters** — baud rate, parity, stop bits, flow control, DTR, and RTS
+- **ASCII and HEX send modes** — transmit data in either format with toggle flexibility
+- **RX/TX terminal logging** — capture all sent and received data with timestamps
+- **Loopback testing** — verify adapter and driver integrity by shorting TX to RX
+- **Auto-baud scanning** — automatically detect the baud rate of connected devices (12 common rates)
+- **Modbus RTU probing** — scan slave IDs 1–10 using Read Holding Registers (Function 03)
+- **Log export** — save captured terminal output via `File > Export Log`
+- **Portable** — single EXE, no installation, no admin rights required
 
-The left sidebar polls the system every 1.5 seconds and rebuilds the COM list when devices change. Each port entry can show the COM name, description, manufacturer, and a chip hint.
+## Quick Start
 
-Right-click a port to:
+### Option 1: Download the Executable
 
-- View detailed port metadata.
-- Open chip-specific driver advice when a known chip type is detected.
-- Copy the COM port name.
+Download `SerialLink-Doctor.exe` from the [dist](./dist/) folder or releases page and double-click to run.
 
-Recognized chip/device families include:
+### Option 2: Run from Source
 
-- FTDI
-- CH340/CH341
-- Silicon Labs CP210x
-- Prolific PL2303
-- Arduino
-- Espressif ESP devices
-- SEGGER J-Link
-- ST-Link
-
-### Serial Terminal
-
-The main terminal view logs all received and transmitted bytes. The view can be switched between:
-
-- `ASCII`
-- `HEX`
-- `Both`
-
-Timestamps and autoscroll can be toggled from the terminal toolbar. The terminal keeps an internal plain-text log for export and limits the display to a maximum block count to avoid unbounded UI growth.
-
-### Send Panel
-
-The send panel supports:
-
-- ASCII input.
-- HEX input with spaces, dashes, or colons accepted as separators.
-- Line endings: none, CR, LF, or CRLF.
-- Enter-to-send from the input box.
-- Quick-send buttons for common command probes.
-
-### Connection Settings
-
-The settings bar exposes:
-
-- Baud rates from 300 through 2,000,000, with editable custom baud input.
-- Data bits: 5, 6, 7, 8.
-- Parity: none, even, odd, mark, space.
-- Stop bits: 1, 1.5, 2.
-- Flow control: none, RTS/CTS, XON/XOFF.
-- DTR and RTS toggles.
-
-Settings are disabled while connected so the active serial configuration cannot be changed underneath the open port.
-
-### Diagnostic Tools
-
-The Tools menu includes:
-
-- `Loopback Test`: sends a printable ASCII pattern and lets you verify that TX echoes back to RX. This requires a physical TX-to-RX loopback jumper.
-- `Auto-Baud Scan`: tries common baud rates and sends an `AT` trigger while looking for a response.
-- `Modbus RTU Probe (FC03)`: scans slave IDs 1 through 10 using Modbus function 03, reading holding registers at address 0.
-
-The Modbus probe is read-only in the Modbus sense: it uses Function 03 and does not write device registers. It still transmits request frames on the bus, so use it only on equipment where probing is appropriate.
-
-### Troubleshooting Guides
-
-The Help menu and port dialogs include guidance for:
-
-- Port busy or access denied errors.
-- USB serial driver selection.
-- FTDI, CH340/CH341, CP210x, Prolific, Arduino, and ESP adapter behavior.
-- RS-485 wiring, A/B polarity, termination, biasing, grounding, slave IDs, parity, and cable concerns.
-- General problems such as ghost ports, cable quality, USB power, and Bluetooth SPP interference.
-
-## Project Structure
-
-```text
-seriallink-doctor/
-|-- main.py                       # Application entry point
-|-- requirements.txt              # Python dependencies
-|-- build_windows.bat             # Windows PyInstaller build script
-|-- SerialLink-Doctor.spec        # PyInstaller spec generated/used for builds
-|-- icon.png                      # Window/taskbar/build icon
-|-- app/
-|   |-- main_window.py            # Main window, menus, orchestration, tools
-|   |-- theme.py                  # Dark theme stylesheet and palette values
-|   |-- widgets/
-|   |   |-- port_sidebar.py       # COM port list, refresh, context menu
-|   |   |-- settings_bar.py       # Baud/data/parity/stop/flow/DTR/RTS controls
-|   |   |-- terminal_view.py      # RX/TX terminal display and log storage
-|   |   |-- send_panel.py         # ASCII/HEX send controls and quick sends
-|   |   |-- status_chip.py        # Compact connection status labels
-|   |-- workers/
-|   |   |-- serial_worker.py      # Background serial connection and I/O
-|   |   |-- auto_baud.py          # Common-rate baud scanner helper
-|   |   |-- modbus_probe.py       # Modbus RTU FC03 frame/parse/probe helpers
-|   |-- utils/
-|       |-- advice.py             # HTML troubleshooting guide content
-|       |-- export.py             # Terminal log export
-|       |-- port_info.py          # COM enumeration and chip detection
-|       |-- settings.py           # JSON settings load/save
-|-- dist/
-|   |-- SerialLink-Doctor.exe     # Built portable executable, when present
-```
-
-## Requirements
-
-- Windows 10 or Windows 11 for the intended packaged desktop experience.
-- Python 3.10 or newer when running from source.
-- A serial device or USB-to-serial adapter for hardware testing.
-
-Python packages:
-
-- `PySide6`
-- `pyserial`
-- `pyinstaller`
-
-Install them with:
-
-```powershell
+```bash
+git clone https://github.com/Skynet-Pro-Plus/seriallink-doctor.git
+cd seriallink-doctor
 pip install -r requirements.txt
-```
-
-## Run From Source
-
-From the project directory:
-
-```powershell
 python main.py
 ```
 
-The app will create or update `seriallink_doctor_settings.json` beside the source tree when run from source.
+## Usage
 
-## Build The Windows EXE
-
-From the project directory:
-
-```powershell
-.\build_windows.bat
-```
-
-The build script:
-
-1. Checks that `python` is available.
-2. Installs dependencies from `requirements.txt`.
-3. Removes previous `build`, `dist`, and `*.spec` artifacts.
-4. Runs PyInstaller in one-file, windowed mode.
-
-The resulting executable is:
-
-```text
-dist\SerialLink-Doctor.exe
-```
-
-When running as a packaged executable, settings are saved beside the EXE as:
-
-```text
-seriallink_doctor_settings.json
-```
-
-## Basic Workflow
+### Basic Workflow
 
 1. Launch the app.
 2. Plug in a USB serial adapter or serial device.
 3. Select the COM port in the sidebar.
 4. Choose baud rate, parity, stop bits, flow control, DTR, and RTS as needed.
-5. Click `Connect`.
+5. Click **Connect**.
 6. Watch received data in the terminal.
 7. Send ASCII or HEX payloads from the send panel.
 8. Use `File > Export Log` to save captured terminal output.
 
-## Loopback Test Workflow
+### Loopback Test
 
 1. Disconnect the serial adapter from external devices.
 2. Physically short TX to RX on the adapter.
@@ -200,56 +76,64 @@ seriallink_doctor_settings.json
 4. Run `Tools > Loopback Test`.
 5. Confirm that transmitted bytes appear back as received bytes.
 
-This verifies the adapter, driver, selected COM port, and basic transmit/receive path.
+### Auto-Baud Scan
 
-## Auto-Baud Scan Notes
+The auto-baud scanner sends `AT\r\n` as a trigger and treats any response as a likely baud match. It scans these rates: `9600, 19200, 38400, 115200, 57600, 4800, 2400, 1200, 230400, 460800, 921600, 74880`.
 
-Auto-baud scanning tries these common rates:
+### Modbus RTU Probe
 
-```text
-9600, 19200, 38400, 115200, 57600, 4800, 2400, 1200,
-230400, 460800, 921600, 74880
+The Modbus probe scans slave IDs 1–10 using Function 03 (Read Holding Registers) at start address 0, register count 2. Baud and parity are taken from the current settings bar.
+
+## Project Structure
+
+```
+seriallink-doctor/
+├── main.py                     # Application entry point
+├── app/
+│   ├── main_window.py          # Main window assembly
+│   ├── widgets/                # GUI widget components
+│   ├── auto_baud.py            # Auto-baud scanning logic
+│   ├── modbus_probe.py         # Modbus RTU probing logic
+│   └── utils/
+│       └── settings.py         # Settings load/save
+├── requirements.txt            # Runtime dependencies
+├── build_windows.bat           # Windows build script
+├── SerialLink-Doctor.spec      # PyInstaller spec
+└── dist/                       # Built executables
 ```
 
-The GUI implementation sends `AT\r\n` as a trigger and treats any response as a likely baud match. Devices that do not speak until prompted differently, or that emit only binary data, may not be detected automatically.
+## Tech Stack
 
-## Modbus RTU Probe Notes
+- **Language:** Python 3.10+
+- **GUI Framework:** PySide6 (Qt 6)
+- **Serial Communication:** pyserial
+- **Packaging:** PyInstaller (single-file Windows EXE)
 
-The Modbus probe scans slave IDs `1` through `10` using:
+## Building from Source
 
-- Function: `03` Read Holding Registers
-- Start address: `0`
-- Register count: `2`
-- Stop bits: `1`
-- Baud and parity: taken from the current settings bar
+```powershell
+.\build_windows.bat
+```
 
-If no devices respond, check:
+The build script installs dependencies, cleans previous artifacts, and runs PyInstaller in one-file windowed mode. Output is `dist\SerialLink-Doctor.exe`.
 
-- A/B polarity.
-- Common ground.
-- Termination and biasing.
-- Baud rate.
-- Parity, commonly 8-E-1 for Modbus RTU.
-- Slave ID range.
-- Whether register address 0 is valid for the target device.
-
-## Safety And Limitations
+## Safety and Limitations
 
 - The app does not require administrator rights for normal COM port access.
 - The app does not intentionally write to the Windows registry.
 - Terminal sends occur only when the user sends data or runs a diagnostic tool.
 - The Modbus probe does not write registers, but it does transmit read requests.
-- Serial communication can affect connected equipment; use the tool only where probing is safe.
+- Serial communication can affect connected equipment — use the tool only where probing is safe.
 - Port metadata depends on what Windows and the device driver expose.
 
-## Development Notes
+## Contributing
 
-- GUI code lives under `app/widgets` and is assembled by `app/main_window.py`.
-- Serial I/O runs in `SerialWorker`, a `QThread` wrapper around pyserial.
-- The auto-baud and Modbus helper modules contain reusable functions, though the GUI currently performs step-by-step scans with `QTimer` to keep the interface responsive.
-- Settings are loaded and saved through `app/utils/settings.py`.
-- Build artifacts under `build/` and `dist/` are generated outputs.
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/your-feature`).
+3. Commit your changes (`git commit -m 'Add your feature'`).
+4. Push to the branch (`git push origin feature/your-feature`).
+5. Open a Pull Request.
 
 ## License
 
-This project is licensed under the MIT License. See `LICENSE` for details.
+This project is licensed under the [MIT License](LICENSE).
